@@ -33,12 +33,20 @@ html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sa
 #ins button,#bio button{font:inherit;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
 #ins .go,#bio .go{background:#4fb27a;color:#fff;font-weight:700}
 #ins .x,#bio .x{background:#eef2f7;color:#475569}
+#lock{position:fixed;inset:0;z-index:5;background:#0a154b;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;cursor:pointer;-webkit-user-select:none;user-select:none}
+#lock .fid{width:84px;height:84px;border-radius:24px;border:2px solid #43a8e0;display:flex;align-items:center;justify-content:center;animation:b 1.6s ease-in-out infinite}
+#lock .fid svg{width:52px;height:52px}
+#lock h2{margin:0;font-size:20px}
+#lock p{margin:0;color:#9fb6e0;font-size:14px;line-height:1.7}
+#lock .pw{margin-top:18px;background:transparent;border:1px solid #3a4c96;color:#cfe0ff;border-radius:12px;padding:9px 18px;font:inherit;font-size:14px}
+#lock .er{color:#ffb4b4;font-size:13px;min-height:20px}
 </style>
 </head>
 <body>
 <div id="sp"><div class="lg"><img src="logo.png" alt=""></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><div class="bar"><i></i></div></div>
 <iframe id="app" title="نظام الموارد البشرية" allow="clipboard-write; camera; microphone"></iframe>
 <div id="ins"><img src="icon-192.png" alt=""><div class="t" id="insT"></div><button class="go" id="insGo" type="button">تثبيت</button><button class="x" id="insX" type="button">مش دلوقتي</button></div>
+<div id="lock" role="button" aria-label="الدخول بالوش أو البصمة"><div class="lg"><img src="logo.png" alt=""></div><div class="fid"><svg viewBox="0 0 24 24" fill="none" stroke="#43a8e0" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.5 1.2 3.5 1.2 5 0"/></svg></div><h2>دوس في أي مكان للدخول</h2><p>بالوش أو البصمة</p><div class="er" id="lockEr"></div><button class="pw" id="lockPw" type="button">ادخل بالباسورد</button></div>
 <div id="bio" class="ins"><img src="icon-192.png" alt=""><div class="t" id="bioT"></div><button class="go" id="bioGo" type="button">دخول</button><button class="x" id="bioX" type="button">بالباسورد</button></div>
 <script>
 const URL_ = 'https://script.google.com/macros/s/AKfycby2iKY_eAR-gcJYJeypMncg59CZqt3L9FYdEzflpaZxXJIfI0YTAejvQPKvZtx4zimL9g/exec';
@@ -80,8 +88,22 @@ const offerLogin = () => { const s = ld(); if (!s || logged) return; show('🔒 
 let autoTried = false;
 const autoUnlock = async () => { const s = ld(); if (!s || logged || autoTried || !SRC) return; autoTried = true;
   try { await navigator.credentials.get({publicKey: {challenge: rnd(32), allowCredentials: [{type: 'public-key', id: ub64(s.id)}], userVerification: 'required', timeout: 60000}});
-    hide(); SRC.postMessage({t: 'hr-login', pin: s.pin}, '*');
-  } catch (e) { offerLogin(); } };
+    hide(); lockOff(); SRC.postMessage({t: 'hr-login', pin: s.pin}, '*');
+  } catch (e) { if (!lockOn()) offerLogin(); } };
+// شاشة القفل: أول لمسة في أي مكان بتشغّل الوش/البصمة (الآيفون مابيسمحش يشتغلوا من غير لمسة)
+const lock = document.getElementById('lock'), lockEr = document.getElementById('lockEr');
+let pend = null, busy = false;
+const lockOn = () => lock.style.display === 'flex';
+const lockOff = () => { lock.style.display = 'none'; };
+const lockTap = async () => { const s = ld(); if (!s || busy) return; busy = true; lockEr.textContent = '';
+  try { await navigator.credentials.get({publicKey: {challenge: rnd(32), allowCredentials: [{type: 'public-key', id: ub64(s.id)}], userVerification: 'required', timeout: 60000}});
+    autoTried = true; hide();
+    if (SRC) { SRC.postMessage({t: 'hr-login', pin: s.pin}, '*'); lockOff(); } else { pend = s.pin; lock.querySelector('h2').textContent = 'جاري الدخول…'; }
+  } catch (e) { lockEr.textContent = 'ما اتأكدش — دوس تاني'; }
+  busy = false; };
+lock.addEventListener('click', (e) => { if (e.target.closest('#lockPw')) return; lockTap(); });
+document.getElementById('lockPw').onclick = (e) => { e.stopPropagation(); lockOff(); autoTried = true; done(); };
+if (ld() && standalone) { lock.style.display = 'flex'; autoTried = !ios ? false : true; }
 const enroll = async (pin) => {
   try { const c = await navigator.credentials.create({publicKey: {challenge: rnd(32), rp: {name: 'صيدليات د. هبه الطرشوبي'}, user: {id: rnd(16), name: 'hr-user', displayName: 'الموارد البشرية'},
       pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}], authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'}, timeout: 60000}});
@@ -90,7 +112,7 @@ const enroll = async (pin) => {
 window.addEventListener('message', async (e) => {
   if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname) || !e.data || !e.data.t) return;
   const d = e.data; SRC = e.source;
-  if (d.t === 'hr-ready') { logged = !!d.logged; if (!logged) { if (ld() && !autoTried) autoUnlock(); else offerLogin(); } }
+  if (d.t === 'hr-ready') { logged = !!d.logged; if (logged) { lockOff(); return; } if (pend) { SRC.postMessage({t: 'hr-login', pin: pend}, '*'); pend = null; lockOff(); return; } if (ld() && !autoTried) autoUnlock(); else offerLogin(); }
   else if (d.t === 'hr-out') { logged = false; offerLogin(); }
   else if (d.t === 'hr-bad') { sv(null); show('الباسورد اتغيّر — ادخل بالباسورد الجديد وفعّل البصمة تاني.', 'تمام', hide, 'إغلاق'); }
   else if (d.t === 'hr-pin') { logged = true; hide(); const s = ld();
