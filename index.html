@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>صيدليات د. هبه الطرشوبي</title>
+<meta name="theme-color" content="#0a154b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="د. هبه HR">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f3f6fb;opacity:0;transition:opacity .35s}
+#app.on{opacity:1}
+#sp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;background:#0a154b;transition:opacity .35s;z-index:2}
+#sp.off{opacity:0;pointer-events:none}
+.lg{width:104px;height:104px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:center;animation:b 1.6s ease-in-out infinite}
+.lg img{width:78px}
+@keyframes b{50%{transform:scale(1.06)}}
+#sp h1{margin:6px 0 0;font-size:19px}
+#sp p{margin:0;color:#9fb6e0;font-size:13px}
+.bar{width:120px;height:4px;border-radius:4px;background:#26346f;overflow:hidden}
+.bar i{display:block;width:40%;height:100%;background:#43a8e0;animation:m 1.2s ease-in-out infinite}
+@keyframes m{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
+#ins{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;background:#fff;color:#0a154b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;align-items:center;gap:10px;font-size:14px}
+#ins img{width:40px;height:40px;border-radius:10px}
+#ins .t{flex:1;line-height:1.5}
+#ins button{font:inherit;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+#ins .go{background:#4fb27a;color:#fff;font-weight:700}
+#ins .x{background:#eef2f7;color:#475569}
+</style>
+</head>
+<body>
+<div id="sp"><div class="lg"><img src="logo.png" alt=""></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><div class="bar"><i></i></div></div>
+<iframe id="app" title="نظام الموارد البشرية" allow="clipboard-write; camera; microphone"></iframe>
+<div id="ins"><img src="icon-192.png" alt=""><div class="t" id="insT"></div><button class="go" id="insGo" type="button">تثبيت</button><button class="x" id="insX" type="button">مش دلوقتي</button></div>
+<script>
+const URL_ = 'https://script.google.com/macros/s/AKfycby2iKY_eAR-gcJYJeypMncg59CZqt3L9FYdEzflpaZxXJIfI0YTAejvQPKvZtx4zimL9g/exec';
+const f = document.getElementById('app'), sp = document.getElementById('sp');
+const done = () => { f.classList.add('on'); sp.classList.add('off'); };
+f.addEventListener('load', () => setTimeout(done, 400));
+setTimeout(done, 15000);
+f.src = URL_;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+// زرار التثبيت
+const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const box = document.getElementById('ins'), T = document.getElementById('insT'), go = document.getElementById('insGo');
+const later = () => { try { return Date.now() - (+localStorage.getItem('insLater') || 0) < 3 * 864e5; } catch (e) { return false; } };
+document.getElementById('insX').onclick = () => { box.style.display = 'none'; try { localStorage.setItem('insLater', Date.now()); } catch (e) {} };
+let ev = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; if (standalone || later()) return; T.textContent = 'ثبّت الأبلكيشن على جهازك عشان تفتحه من أيقونة على طول'; box.style.display = 'flex'; });
+go.onclick = async () => { if (ev) { ev.prompt(); await ev.userChoice; ev = null; box.style.display = 'none'; } else box.style.display = 'none'; };
+const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+if (ios && !standalone && !later()) { T.innerHTML = 'لتثبيت الأبلكيشن: دوس زرار المشاركة <b>⬆️</b> تحت، وبعدين <b>"إضافة إلى الشاشة الرئيسية"</b>'; go.style.display = 'none'; box.style.display = 'flex'; }
+window.addEventListener('appinstalled', () => { box.style.display = 'none'; });
+</script>
+</body>
+</html>
