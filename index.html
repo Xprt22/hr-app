@@ -103,7 +103,7 @@ const lockTap = async () => { const s = ld(); if (!s || busy) return; busy = tru
   busy = false; };
 lock.addEventListener('click', (e) => { if (e.target.closest('#lockPw')) return; lockTap(); });
 document.getElementById('lockPw').onclick = (e) => { e.stopPropagation(); lockOff(); autoTried = true; done(); };
-if (ld() && standalone) { lock.style.display = 'flex'; autoTried = !ios ? false : true; }
+// شاشة القفل اتلغت بطلب المستخدم — رجع للسؤال تحت ("ادخل بالبصمة أو الوش" + دخول)، والأندرويد بيفتح البصمة لوحده
 const enroll = async (pin) => {
   try { const c = await navigator.credentials.create({publicKey: {challenge: rnd(32), rp: {name: 'صيدليات د. هبه الطرشوبي'}, user: {id: rnd(16), name: 'hr-user', displayName: 'الموارد البشرية'},
       pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}], authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'}, timeout: 60000}});
