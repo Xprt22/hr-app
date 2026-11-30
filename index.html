@@ -15,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sans-serif;overflow:hidden}
-#app{position:fixed;inset:0;width:100%;height:100%;border:0;background:#f3f6fb;opacity:0;transition:opacity .35s}
+#app{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:#f3f6fb;opacity:0;transition:opacity .35s}
 #app.on{opacity:1}
 #sp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;background:#0a154b;transition:opacity .35s;z-index:2}
 #sp.off{opacity:0;pointer-events:none}
