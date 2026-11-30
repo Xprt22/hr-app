@@ -27,18 +27,19 @@ html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sa
 .bar{width:120px;height:4px;border-radius:4px;background:#26346f;overflow:hidden}
 .bar i{display:block;width:40%;height:100%;background:#43a8e0;animation:m 1.2s ease-in-out infinite}
 @keyframes m{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
-#ins{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;background:#fff;color:#0a154b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;align-items:center;gap:10px;font-size:14px}
-#ins img{width:40px;height:40px;border-radius:10px}
-#ins .t{flex:1;line-height:1.5}
-#ins button{font:inherit;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
-#ins .go{background:#4fb27a;color:#fff;font-weight:700}
-#ins .x{background:#eef2f7;color:#475569}
+#ins,#bio{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;background:#fff;color:#0a154b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;align-items:center;gap:10px;font-size:14px}
+#ins img,#bio img{width:40px;height:40px;border-radius:10px}
+#ins .t,#bio .t{flex:1;line-height:1.5}
+#ins button,#bio button{font:inherit;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+#ins .go,#bio .go{background:#4fb27a;color:#fff;font-weight:700}
+#ins .x,#bio .x{background:#eef2f7;color:#475569}
 </style>
 </head>
 <body>
 <div id="sp"><div class="lg"><img src="logo.png" alt=""></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><div class="bar"><i></i></div></div>
 <iframe id="app" title="نظام الموارد البشرية" allow="clipboard-write; camera; microphone"></iframe>
 <div id="ins"><img src="icon-192.png" alt=""><div class="t" id="insT"></div><button class="go" id="insGo" type="button">تثبيت</button><button class="x" id="insX" type="button">مش دلوقتي</button></div>
+<div id="bio" class="ins"><img src="icon-192.png" alt=""><div class="t" id="bioT"></div><button class="go" id="bioGo" type="button">دخول</button><button class="x" id="bioX" type="button">بالباسورد</button></div>
 <script>
 const URL_ = 'https://script.google.com/macros/s/AKfycby2iKY_eAR-gcJYJeypMncg59CZqt3L9FYdEzflpaZxXJIfI0YTAejvQPKvZtx4zimL9g/exec';
 const f = document.getElementById('app'), sp = document.getElementById('sp');
@@ -58,6 +59,40 @@ go.onclick = async () => { if (ev) { ev.prompt(); await ev.userChoice; ev = null
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
 if (ios && !standalone && !later()) { T.innerHTML = 'لتثبيت الأبلكيشن من Safari: دوس <b>≡</b> جوه خانة اللينك تحت (أو <b>⋯</b> أو زرار المشاركة <b>⬆️</b>) ← <b>مشاركة</b> ← <b>"إضافة إلى الشاشة الرئيسية"</b> ← <b>إضافة</b>'; go.style.display = 'none'; box.style.display = 'flex'; }
 window.addEventListener('appinstalled', () => { box.style.display = 'none'; });
+// ===== الدخول بالبصمة / الوش =====
+// الباسورد بيتحفظ على الجهاز ده بس، ومابيتبعتش للنظام إلا بعد ما البصمة أو الوش يتأكدوا.
+const BK = 'hrBio1', bio = document.getElementById('bio'), BT = document.getElementById('bioT'), bGo = document.getElementById('bioGo'), bX = document.getElementById('bioX');
+const ld = () => { try { return JSON.parse(localStorage.getItem(BK) || 'null'); } catch (e) { return null; } };
+const sv = (o) => { try { o ? localStorage.setItem(BK, JSON.stringify(o)) : localStorage.removeItem(BK); } catch (e) {} };
+const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const ub64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
+let SRC = null, logged = false, asked = false;
+const canBio = async () => { try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; } };
+const show = (html, goTxt, onGo, xTxt, onX) => { box.style.display = 'none'; BT.innerHTML = html; bGo.textContent = goTxt; bGo.onclick = onGo; bX.textContent = xTxt; bX.onclick = onX || (() => { bio.style.display = 'none'; }); bio.style.display = 'flex'; };
+const hide = () => { bio.style.display = 'none'; };
+const unlock = async () => { const s = ld(); if (!s || !SRC) return;
+  try { await navigator.credentials.get({publicKey: {challenge: rnd(32), allowCredentials: [{type: 'public-key', id: ub64(s.id)}], userVerification: 'required', timeout: 60000}});
+    hide(); SRC.postMessage({t: 'hr-login', pin: s.pin}, '*');
+  } catch (e) { BT.innerHTML = 'ما اتأكدش — جرّب تاني أو ادخل بالباسورد.'; } };
+const offerLogin = () => { const s = ld(); if (!s || logged) return; show('🔒 ادخل بالبصمة أو الوش', 'دخول', unlock, 'بالباسورد'); };
+const enroll = async (pin) => {
+  try { const c = await navigator.credentials.create({publicKey: {challenge: rnd(32), rp: {name: 'صيدليات د. هبه الطرشوبي'}, user: {id: rnd(16), name: 'hr-user', displayName: 'الموارد البشرية'},
+      pubKeyCredParams: [{type: 'public-key', alg: -7}, {type: 'public-key', alg: -257}], authenticatorSelection: {authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'discouraged'}, timeout: 60000}});
+    sv({id: b64(c.rawId), pin}); show('✔ اتفعّل — المرة الجاية ادخل بالبصمة أو الوش', 'تمام', hide, 'إغلاق');
+  } catch (e) { hide(); } };
+window.addEventListener('message', async (e) => {
+  if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname) || !e.data || !e.data.t) return;
+  const d = e.data; SRC = e.source;
+  if (d.t === 'hr-ready') { logged = !!d.logged; if (!logged) offerLogin(); }
+  else if (d.t === 'hr-out') { logged = false; offerLogin(); }
+  else if (d.t === 'hr-bad') { sv(null); show('الباسورد اتغيّر — ادخل بالباسورد الجديد وفعّل البصمة تاني.', 'تمام', hide, 'إغلاق'); }
+  else if (d.t === 'hr-pin') { logged = true; hide(); const s = ld();
+    if (s) { if (s.pin !== d.pin) sv({id: s.id, pin: d.pin}); return; }
+    let no = 0; try { no = +localStorage.getItem('bioNo') || 0; } catch (x) {}
+    if (asked || Date.now() - no < 7 * 864e5 || !(await canBio())) return; asked = true;
+    show('تحب تدخل المرة الجاية بالبصمة أو الوش بدل الباسورد؟', 'فعّل', () => enroll(d.pin), 'لأ', () => { hide(); try { localStorage.setItem('bioNo', Date.now()); } catch (x) {} }); }
+});
 </script>
 </body>
 </html>
