@@ -76,6 +76,8 @@ const b64 = (u8) => btoa(String.fromCharCode(...new Uint8Array(u8))).replace(/\+
 const ub64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
 let SRC = null, logged = false, asked = false;
+// "افتكرني": الباسورد بيتحفظ هنا في صفحة الأبلكيشن (على الجهاز ده بس) — لأن تخزين صفحة النظام جوه الأبلكيشن بيتمسح/بيتقفل في الموبايل
+const KK = 'hrKeep1', kGet = () => { try { return localStorage.getItem(KK) || ''; } catch (e) { return ''; } }, kSet = (p) => { try { p ? localStorage.setItem(KK, p) : localStorage.removeItem(KK); } catch (e) {} };
 const canBio = async () => { try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; } };
 const show = (html, goTxt, onGo, xTxt, onX) => { box.style.display = 'none'; BT.innerHTML = html; bGo.textContent = goTxt; bGo.onclick = onGo; bX.textContent = xTxt; bX.onclick = onX || (() => { bio.style.display = 'none'; }); bio.style.display = 'flex'; };
 const hide = () => { bio.style.display = 'none'; };
@@ -112,10 +114,10 @@ const enroll = async (pin) => {
 window.addEventListener('message', async (e) => {
   if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname) || !e.data || !e.data.t) return;
   const d = e.data; SRC = e.source;
-  if (d.t === 'hr-ready') { logged = !!d.logged; if (logged) { lockOff(); return; } if (pend) { SRC.postMessage({t: 'hr-login', pin: pend}, '*'); pend = null; lockOff(); return; } if (ld() && !autoTried) autoUnlock(); else offerLogin(); }
-  else if (d.t === 'hr-out') { logged = false; offerLogin(); }
-  else if (d.t === 'hr-bad') { sv(null); show('الباسورد اتغيّر — ادخل بالباسورد الجديد وفعّل البصمة تاني.', 'تمام', hide, 'إغلاق'); }
-  else if (d.t === 'hr-pin') { logged = true; hide(); const s = ld();
+  if (d.t === 'hr-ready') { logged = !!d.logged; if (logged) { lockOff(); return; } if (pend) { SRC.postMessage({t: 'hr-login', pin: pend}, '*'); pend = null; lockOff(); return; } if (ld() && !autoTried) autoUnlock(); else if (kGet() && !autoTried) { autoTried = true; SRC.postMessage({t: 'hr-login', pin: kGet()}, '*'); } else offerLogin(); }
+  else if (d.t === 'hr-out') { logged = false; kSet(''); offerLogin(); }
+  else if (d.t === 'hr-bad') { kSet(''); sv(null); show('الباسورد اتغيّر — ادخل بالباسورد الجديد وفعّل البصمة تاني.', 'تمام', hide, 'إغلاق'); }
+  else if (d.t === 'hr-pin') { logged = true; hide(); kSet(d.keep === false ? '' : d.pin); const s = ld();
     if (s) { if (s.pin !== d.pin) sv({id: s.id, pin: d.pin}); return; }
     let no = 0; try { no = +localStorage.getItem('bioNo') || 0; } catch (x) {}
     if (asked || Date.now() - no < 7 * 864e5 || !(await canBio())) return; asked = true;
