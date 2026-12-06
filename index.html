@@ -27,12 +27,12 @@ html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sa
 .bar{width:120px;height:4px;border-radius:4px;background:#26346f;overflow:hidden}
 .bar i{display:block;width:40%;height:100%;background:#43a8e0;animation:m 1.2s ease-in-out infinite}
 @keyframes m{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
-#ins,#bio{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;background:#fff;color:#0a154b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;align-items:center;gap:10px;font-size:14px}
-#ins img,#bio img{width:40px;height:40px;border-radius:10px}
-#ins .t,#bio .t{flex:1;line-height:1.5}
-#ins button,#bio button{font:inherit;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
-#ins .go,#bio .go{background:#4fb27a;color:#fff;font-weight:700}
-#ins .x,#bio .x{background:#eef2f7;color:#475569}
+#ins,#bio,#nt{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;background:#fff;color:#0a154b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;align-items:center;gap:10px;font-size:14px}
+#ins img,#bio img,#nt img{width:40px;height:40px;border-radius:10px}
+#ins .t,#bio .t,#nt .t{flex:1;line-height:1.5}
+#ins button,#bio button,#nt button{font:inherit;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
+#ins .go,#bio .go,#nt .go{background:#4fb27a;color:#fff;font-weight:700}
+#ins .x,#bio .x,#nt .x{background:#eef2f7;color:#475569}
 #lock{position:fixed;inset:0;z-index:5;background:#0a154b;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;padding:24px;cursor:pointer;-webkit-user-select:none;user-select:none}
 #lock .fid{width:84px;height:84px;border-radius:24px;border:2px solid #43a8e0;display:flex;align-items:center;justify-content:center;animation:b 1.6s ease-in-out infinite}
 #lock .fid svg{width:52px;height:52px}
@@ -48,6 +48,7 @@ html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sa
 <div id="ins"><img src="icon-192.png" alt=""><div class="t" id="insT"></div><button class="go" id="insGo" type="button">تثبيت</button><button class="x" id="insX" type="button">مش دلوقتي</button></div>
 <div id="lock" role="button" aria-label="الدخول بالوش أو البصمة"><div class="lg"><img src="logo.png" alt=""></div><div class="fid"><svg viewBox="0 0 24 24" fill="none" stroke="#43a8e0" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.5 1.2 3.5 1.2 5 0"/></svg></div><h2>دوس في أي مكان للدخول</h2><p>بالوش أو البصمة</p><div class="er" id="lockEr"></div><button class="pw" id="lockPw" type="button">ادخل بالباسورد</button></div>
 <div id="bio" class="ins"><img src="icon-192.png" alt=""><div class="t" id="bioT"></div><button class="go" id="bioGo" type="button">دخول</button><button class="x" id="bioX" type="button">بالباسورد</button></div>
+<div id="nt"><img src="icon-192.png" alt=""><div class="t" id="ntT"></div><button class="go" id="ntGo" type="button">فعّل</button><button class="x" id="ntX" type="button">مش دلوقتي</button></div>
 <script>
 const URL_ = 'https://script.google.com/macros/s/AKfycby2iKY_eAR-gcJYJeypMncg59CZqt3L9FYdEzflpaZxXJIfI0YTAejvQPKvZtx4zimL9g/exec';
 const f = document.getElementById('app'), sp = document.getElementById('sp');
@@ -122,6 +123,44 @@ window.addEventListener('message', async (e) => {
     let no = 0; try { no = +localStorage.getItem('bioNo') || 0; } catch (x) {}
     if (asked || Date.now() - no < 7 * 864e5 || !(await canBio())) return; asked = true;
     show('تحب تدخل المرة الجاية بالبصمة أو الوش بدل الباسورد؟', 'فعّل', () => enroll(d.pin), 'لأ', () => { hide(); try { localStorage.setItem('bioNo', Date.now()); } catch (x) {} }); }
+});
+// ===== إشعارات الموبايل (إصدار 201) =====
+// بعد الدخول بيطلب الإذن مرة (بدوسة)، ويجيب رمز الموبايل من Firebase ويبعته للنظام يتسجل باسم اللي داخل.
+// الرسايل الجديدة بتيجي إشعار بصوت الموبايل حتى والأبلكيشن مقفول، والرقم بيتحط على الأيقونة.
+const FB = {apiKey: 'AIzaSyBrBlfJc1qvDyMpFxp96TLdr4m5c5AY4Ss', projectId: 'hr-app-notify', messagingSenderId: '60871413667', appId: '1:60871413667:web:251f2ccffdd03fed545416', vapidKey: 'BKEM5Jxt-idF7LAEmqgVbXLbCVJa0oNWc7E6JKHfgotit4YD1lv3eXjZ7zZ63B6MTIa_yJwcmVB0cTL3Z5BOs10'}; // {apiKey, projectId, messagingSenderId, appId, vapidKey} — من إعدادات مشروع Firebase (بيانات عامة مش سرية)
+const nt = document.getElementById('nt'), NT = document.getElementById('ntT'), PT = 'hrPushTok';
+const canPush = () => !!(FB && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window);
+const setBadge = (n) => { try { if (!navigator.setAppBadge) return; n > 0 ? navigator.setAppBadge(n) : navigator.clearAppBadge(); } catch (e) {} };
+let fbP = null;
+const fbLoad = () => fbP || (fbP = new Promise((ok, no) => { const v = '10.12.2', s1 = document.createElement('script'); s1.src = 'https://www.gstatic.com/firebasejs/' + v + '/firebase-app-compat.js';
+  s1.onload = () => { const s2 = document.createElement('script'); s2.src = 'https://www.gstatic.com/firebasejs/' + v + '/firebase-messaging-compat.js'; s2.onload = () => { try { firebase.initializeApp({apiKey: FB.apiKey, projectId: FB.projectId, messagingSenderId: FB.messagingSenderId, appId: FB.appId}); ok(firebase.messaging()); } catch (e) { no(e); } }; s2.onerror = no; document.head.append(s2); };
+  s1.onerror = no; document.head.append(s1); }));
+const pushGet = async () => { const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; const m = await fbLoad();
+  const tok = await m.getToken({vapidKey: FB.vapidKey, serviceWorkerRegistration: reg}); if (!tok) return;
+  try { localStorage.setItem(PT, tok); } catch (e) {} if (SRC) SRC.postMessage({t: 'hr-push', token: tok, ua: (ios ? 'iPhone' : /android/i.test(navigator.userAgent) ? 'Android' : 'كمبيوتر') + (standalone ? ' · أبلكيشن' : ' · متصفح')}, '*'); };
+const ntHide = () => { nt.style.display = 'none'; };
+const pushAsk = () => { if (bio.style.display === 'flex' || lockOn()) { setTimeout(pushAsk, 4000); return; }
+  NT.innerHTML = '🔔 فعّل الإشعارات عشان رسايل المساعد توصلك على الموبايل بصوت — حتى والأبلكيشن مقفول';
+  nt.style.display = 'flex'; };
+document.getElementById('ntGo').onclick = async () => { ntHide(); try { const p = await Notification.requestPermission(); if (p === 'granted') await pushGet(); else try { localStorage.setItem('ntNo', Date.now()); } catch (e) {} } catch (e) {} };
+document.getElementById('ntX').onclick = () => { ntHide(); try { localStorage.setItem('ntNo', Date.now()); } catch (e) {} };
+let pushDone = false;
+const pushStart = () => { if (pushDone || !canPush()) return; pushDone = true;
+  if (Notification.permission === 'granted') { pushGet().catch(() => {}); return; }
+  if (Notification.permission === 'denied') return;
+  let no = 0; try { no = +localStorage.getItem('ntNo') || 0; } catch (e) {}
+  if (Date.now() - no < 2 * 864e5) return; setTimeout(pushAsk, 2500); };
+// دوسة الإشعار ← افتح المحادثة جوه النظام
+let openId = new URLSearchParams(location.search).get('open');
+if (openId !== null) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+const openMsg = (id) => { if (SRC && logged) SRC.postMessage({t: 'hr-open', id: id || ''}, '*'); else openId = id || ''; };
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', (e) => { if (e.data && e.data.t === 'open') openMsg(e.data.id); });
+window.addEventListener('message', (e) => {
+  if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname) || !e.data || !e.data.t) return; const d = e.data;
+  if (d.t === 'hr-pin') { pushStart(); if (openId !== null) { const id = openId; openId = null; setTimeout(() => SRC && SRC.postMessage({t: 'hr-open', id: id}, '*'), 2500); } }
+  else if (d.t === 'hr-out') { pushDone = false; setBadge(0); let t = ''; try { t = localStorage.getItem(PT) || ''; localStorage.removeItem(PT); } catch (x) {} if (t && SRC) SRC.postMessage({t: 'hr-push-off', token: t}, '*'); }
+  else if (d.t === 'hr-badge') setBadge(+d.n || 0);
+  else if (d.t === 'hr-push-ok') { if (d.n != null) setBadge(+d.n || 0); }
 });
 </script>
 </body>
