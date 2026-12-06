@@ -115,7 +115,7 @@ const enroll = async (pin) => {
 window.addEventListener('message', async (e) => {
   if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname) || !e.data || !e.data.t) return;
   const d = e.data; SRC = e.source;
-  if (d.t === 'hr-ready') { logged = !!d.logged; if (logged) { lockOff(); return; } if (pend) { SRC.postMessage({t: 'hr-login', pin: pend}, '*'); pend = null; lockOff(); return; } if (ld() && !autoTried) autoUnlock(); else if (kGet() && !autoTried) { autoTried = true; SRC.postMessage({t: 'hr-login', pin: kGet()}, '*'); } else offerLogin(); }
+  if (d.t === 'hr-ready') { logged = !!d.logged; if (logged) { lockOff(); return; } if (pend) { SRC.postMessage({t: 'hr-login', pin: pend}, '*'); pend = null; lockOff(); return; } if (kGet() && !autoTried) { autoTried = true; SRC.postMessage({t: 'hr-login', pin: kGet()}, '*'); } else if (ld() && !autoTried) autoUnlock(); else offerLogin(); } // إصدار 206: الدخول المحفوظ الأول (من غير بصمة ولا باسورد) — البصمة بس بعد الخروج
   else if (d.t === 'hr-out') { logged = false; kSet(''); offerLogin(); }
   else if (d.t === 'hr-bad') { kSet(''); sv(null); show('الباسورد اتغيّر — ادخل بالباسورد الجديد وفعّل البصمة تاني.', 'تمام', hide, 'إغلاق'); }
   else if (d.t === 'hr-pin') { logged = true; hide(); kSet(d.keep === false ? '' : d.pin); const s = ld();
