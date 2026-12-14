@@ -17,16 +17,24 @@
 html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sans-serif;overflow:hidden}
 #app{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:#f3f6fb;opacity:0;transition:opacity .35s}
 #app.on{opacity:1}
-#sp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;background:#0a154b;transition:opacity .35s;z-index:2}
+#sp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;background:radial-gradient(circle at 50% 40%,#1c2f8a 0,#0a154b 60%,#060c30 100%);transition:opacity .4s;z-index:2}
 #sp.off{opacity:0;pointer-events:none}
 .lg{width:104px;height:104px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:center;animation:b 1.6s ease-in-out infinite}
 .lg img{width:78px}
 @keyframes b{50%{transform:scale(1.06)}}
-#sp h1{margin:6px 0 0;font-size:19px}
-#sp p{margin:0;color:#9fb6e0;font-size:13px}
-.bar{width:120px;height:4px;border-radius:4px;background:#26346f;overflow:hidden}
-.bar i{display:block;width:40%;height:100%;background:#43a8e0;animation:m 1.2s ease-in-out infinite}
-@keyframes m{0%{transform:translateX(160%)}100%{transform:translateX(-260%)}}
+.rg{width:150px;height:150px;position:relative;display:grid;place-items:center}
+.rg svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.rg circle{fill:none;stroke-width:5}.rg .c0{stroke:rgba(255,255,255,.12)}.rg .c1{stroke:url(#spg);stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;transition:stroke-dashoffset .35s ease}
+.rg .in{width:108px;height:108px;border-radius:50%;background:#fff;display:grid;place-items:center;opacity:0;transform:scale(.6);animation:pop .7s .15s cubic-bezier(.3,1.5,.5,1) forwards}
+.rg .in img{width:80px}
+@keyframes pop{to{opacity:1;transform:scale(1)}}
+#sp h1{margin:8px 0 0;font-size:19px;opacity:0;animation:up .6s .5s forwards}
+#sp p{margin:0;color:#a9c4f0;font-size:13px;opacity:0;animation:up .6s .75s forwards}
+#sp .hi{margin-top:14px;font-size:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 16px;border-radius:999px;opacity:0;animation:up .6s 1s forwards}
+#sp .pc{font-size:12px;color:#8fa6d6;min-height:18px;margin-top:2px}
+#sp .ft{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));font-size:11px;color:#7f93c4}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rg .in,#sp h1,#sp p,#sp .hi{animation:none;opacity:1;transform:none}}
 #ins,#bio,#nt{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;background:#fff;color:#0a154b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;align-items:center;gap:10px;font-size:14px}
 #ins img,#bio img,#nt img{width:40px;height:40px;border-radius:10px}
 #ins .t,#bio .t,#nt .t{flex:1;line-height:1.5}
@@ -43,7 +51,7 @@ html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sa
 </style>
 </head>
 <body>
-<div id="sp"><div class="lg"><img src="logo.png" alt=""></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><div class="bar"><i></i></div></div>
+<div id="sp"><div class="rg"><svg viewBox="0 0 150 150"><defs><linearGradient id="spg"><stop offset="0" stop-color="#43a8e0"/><stop offset="1" stop-color="#4fb27a"/></linearGradient></defs><circle class="c0" cx="75" cy="75" r="70"/><circle class="c1" id="spC" cx="75" cy="75" r="70"/></svg><div class="in"><img src="logo.png" alt=""></div></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><div class="hi" id="spHi">أهلاً بيك 👋</div><div class="pc" id="spP"></div><div class="ft">© 2026 محمد عبدالله</div></div>
 <iframe id="app" title="نظام الموارد البشرية" allow="clipboard-write; camera; microphone"></iframe>
 <div id="ins"><img src="icon-192.png" alt=""><div class="t" id="insT"></div><button class="go" id="insGo" type="button">تثبيت</button><button class="x" id="insX" type="button">مش دلوقتي</button></div>
 <div id="lock" role="button" aria-label="الدخول بالوش أو البصمة"><div class="lg"><img src="logo.png" alt=""></div><div class="fid"><svg viewBox="0 0 24 24" fill="none" stroke="#43a8e0" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.5 1.2 3.5 1.2 5 0"/></svg></div><h2>دوس في أي مكان للدخول</h2><p>بالوش أو البصمة</p><div class="er" id="lockEr"></div><button class="pw" id="lockPw" type="button">ادخل بالباسورد</button></div>
@@ -52,8 +60,20 @@ html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sa
 <script>
 const URL_ = 'https://script.google.com/macros/s/AKfycby2iKY_eAR-gcJYJeypMncg59CZqt3L9FYdEzflpaZxXJIfI0YTAejvQPKvZtx4zimL9g/exec';
 const f = document.getElementById('app'), sp = document.getElementById('sp');
-const done = () => { f.classList.add('on'); sp.classList.add('off'); };
-f.addEventListener('load', () => setTimeout(done, 400));
+// إصدار 239: الدايرة بتتملي بالتدريج مع الفتح — بتزحف لحد 90% وبتكمل 100% أول ما النظام يقول إنه جاهز (hr-ready)
+const spC = document.getElementById('spC'), spP = document.getElementById('spP'), C_LEN = 440;
+{ const h = new Date().getHours(); document.getElementById('spHi').textContent = (h >= 5 && h < 12 ? 'صباح الخير' : 'مساء الخير') + ' 👋'; }
+let pr = 0, spOff = false, t0 = Date.now(), loaded = false;
+const setP = (v) => { pr = Math.max(pr, Math.min(1, v)); spC.style.strokeDashoffset = String(C_LEN * (1 - pr)); };
+const SPM = [[0, 'بنجهّز النظام…'], [0.35, 'بنجيب آخر البيانات…'], [0.7, 'قربنا نخلص…']];
+const tick = () => { if (spOff) return; const t = (Date.now() - t0) / 1000;
+  setP((loaded ? 0.92 : 0.9) * (1 - Math.exp(-t / (loaded ? 1.2 : 2.6))));
+  let m = ''; SPM.forEach(x => { if (pr >= x[0]) m = x[1]; }); spP.textContent = m + ' ' + Math.round(pr * 100) + '%';
+  requestAnimationFrame(tick); };
+requestAnimationFrame(tick);
+const done = () => { if (spOff) return; spOff = true; setP(1); spP.textContent = 'خلاص 👌 100%'; setTimeout(() => { f.classList.add('on'); sp.classList.add('off'); }, 380); };
+f.addEventListener('load', () => { loaded = true; setTimeout(done, 3000); });
+window.addEventListener('message', (e) => { try { if (/\.googleusercontent\.com$/.test(new URL(e.origin).hostname) && e.data && e.data.t === 'hr-ready') setTimeout(done, 150); } catch (x) {} });
 setTimeout(done, 15000);
 f.src = URL_;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
