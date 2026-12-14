@@ -60,21 +60,24 @@ html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sa
 <script>
 const URL_ = 'https://script.google.com/macros/s/AKfycby2iKY_eAR-gcJYJeypMncg59CZqt3L9FYdEzflpaZxXJIfI0YTAejvQPKvZtx4zimL9g/exec';
 const f = document.getElementById('app'), sp = document.getElementById('sp');
-// إصدار 239: الدايرة بتتملي بالتدريج مع الفتح — بتزحف لحد 90% وبتكمل 100% أول ما النظام يقول إنه جاهز (hr-ready)
+// إصدار 239/241: الدايرة بتتملي مع الفتح الحقيقي: تحميل الصفحة ← النظام جاهز ← الدخول ← النظام بيبعت نسبة تحميل الصفحة (hr-prog) ← الصفحة ظهرت (hr-shown)
 const spC = document.getElementById('spC'), spP = document.getElementById('spP'), C_LEN = 440;
 { const h = new Date().getHours(); document.getElementById('spHi').textContent = (h >= 5 && h < 12 ? 'صباح الخير' : 'مساء الخير') + ' 👋'; }
-let pr = 0, spOff = false, t0 = Date.now(), loaded = false;
-const setP = (v) => { pr = Math.max(pr, Math.min(1, v)); spC.style.strokeDashoffset = String(C_LEN * (1 - pr)); };
-const SPM = [[0, 'بنجهّز النظام…'], [0.35, 'بنجيب آخر البيانات…'], [0.7, 'قربنا نخلص…']];
-const tick = () => { if (spOff) return; const t = (Date.now() - t0) / 1000;
-  setP((loaded ? 0.92 : 0.9) * (1 - Math.exp(-t / (loaded ? 1.2 : 2.6))));
-  let m = ''; SPM.forEach(x => { if (pr >= x[0]) m = x[1]; }); spP.textContent = m + ' ' + Math.round(pr * 100) + '%';
-  requestAnimationFrame(tick); };
+let spOff = false, shown = 0, tgt = 0.04, cap = 0.22, waitShown = false;
+const stage = (t, c) => { tgt = Math.max(tgt, t); cap = Math.max(cap, c); };
+const MSG = [[0, 'بنجهّز النظام…'], [0.3, 'بنتصل بالنظام…'], [0.5, 'بندخّلك…'], [0.6, 'بنجيب بياناتك…'], [0.9, 'قربنا نخلص…']];
+const tick = () => { if (spOff) return; tgt = Math.min(cap, tgt + 0.0007); shown += (tgt - shown) * 0.08; spC.style.strokeDashoffset = String(C_LEN * (1 - shown));
+  let m = ''; MSG.forEach(x => { if (shown >= x[0]) m = x[1]; }); spP.textContent = m + ' ' + Math.round(shown * 100) + '%'; requestAnimationFrame(tick); };
 requestAnimationFrame(tick);
-const done = () => { if (spOff) return; spOff = true; setP(1); spP.textContent = 'خلاص 👌 100%'; setTimeout(() => { f.classList.add('on'); sp.classList.add('off'); }, 380); };
-f.addEventListener('load', () => { loaded = true; setTimeout(done, 3000); });
-window.addEventListener('message', (e) => { try { if (/\.googleusercontent\.com$/.test(new URL(e.origin).hostname) && e.data && e.data.t === 'hr-ready') setTimeout(done, 150); } catch (x) {} });
-setTimeout(done, 15000);
+const done = () => { if (spOff) return; spOff = true; spC.style.strokeDashoffset = '0'; spP.textContent = 'خلاص 👌 100%'; setTimeout(() => { f.classList.add('on'); sp.classList.add('off'); }, 350); };
+f.addEventListener('load', () => { stage(0.3, 0.45); setTimeout(() => { if (!waitShown) done(); }, 4000); });
+window.addEventListener('message', (e) => { try { if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname) || !e.data) return; const d = e.data;
+  if (d.t === 'hr-ready') { stage(0.45, 0.55); if (d.logged || kGet()) { waitShown = true; setTimeout(done, 15000); } else setTimeout(done, 150); }
+  else if (d.t === 'hr-pin') { waitShown = true; stage(0.55, 0.62); }
+  else if (d.t === 'hr-prog') { const v = 0.6 + 0.4 * Math.max(0, Math.min(1, +d.p || 0)); stage(v, Math.min(0.99, v + 0.05)); }
+  else if (d.t === 'hr-shown') done();
+  else if (d.t === 'hr-bad' || d.t === 'hr-out') setTimeout(done, 150); } catch (x) {} });
+setTimeout(done, 20000);
 f.src = URL_;
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 // زرار التثبيت
@@ -88,6 +91,12 @@ go.onclick = async () => { if (ev) { ev.prompt(); await ev.userChoice; ev = null
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
 if (ios && !standalone && !later()) { T.innerHTML = 'لتثبيت الأبلكيشن من Safari: دوس <b>≡</b> جوه خانة اللينك تحت (أو <b>⋯</b> أو زرار المشاركة <b>⬆️</b>) ← <b>مشاركة</b> ← <b>"إضافة إلى الشاشة الرئيسية"</b> ← <b>إضافة</b>'; go.style.display = 'none'; box.style.display = 'flex'; }
 window.addEventListener('appinstalled', () => { box.style.display = 'none'; });
+// إصدار 241: لو المتصفح ماعرضش التثبيت لوحده (بعد ما الأبلكيشن اتشال مثلاً) بنقول الطريقة بالخطوات
+setTimeout(() => { if (ev || standalone || ios || later() || box.style.display === 'flex') return;
+  const edge = /Edg\//.test(navigator.userAgent), mob = /android/i.test(navigator.userAgent);
+  T.innerHTML = mob ? 'لتثبيت الأبلكيشن: دوس <b>⋮</b> فوق ← <b>"تثبيت التطبيق"</b> أو <b>"إضافة إلى الشاشة الرئيسية"</b>'
+    : 'لتثبيت الأبلكيشن على الكمبيوتر: دوس أيقونة التثبيت <b>⊕</b> في آخر خانة اللينك فوق، أو <b>' + (edge ? '…' : '⋮') + '</b> ← <b>"' + (edge ? 'التطبيقات' : 'حفظ ومشاركة') + '"</b> ← <b>"تثبيت ' + (edge ? 'هذا الموقع كتطبيق' : 'الصفحة كتطبيق') + '"</b>';
+  go.textContent = 'تمام'; go.onclick = () => { box.style.display = 'none'; }; box.style.display = 'flex'; }, 6000);
 // ===== الدخول بالبصمة / الوش =====
 // الباسورد بيتحفظ على الجهاز ده بس، ومابيتبعتش للنظام إلا بعد ما البصمة أو الوش يتأكدوا.
 const BK = 'hrBio1', bio = document.getElementById('bio'), BT = document.getElementById('bioT'), bGo = document.getElementById('bioGo'), bX = document.getElementById('bioX');
