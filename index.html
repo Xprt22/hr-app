@@ -16,6 +16,7 @@
 <style>
 html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sans-serif;overflow:hidden}
 html.in,html.in body{background:#fff}
+#fdT,#fdB{position:fixed;left:0;right:0;height:48px;pointer-events:none;z-index:4;transition:opacity .3s}#fdT{top:0}#fdB{bottom:0}html.ink #fdT,html.ink #fdB{opacity:0}
 #app.full{top:0!important;bottom:0!important;height:100vh!important;height:100dvh!important}
 html.in #app{bottom:0!important;height:calc(100vh - env(safe-area-inset-top,0px))!important;height:calc(100dvh - env(safe-area-inset-top,0px))!important}
 #sb{position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);background:#fff;display:none;z-index:1}
@@ -54,7 +55,7 @@ html.in #app{bottom:0!important;height:calc(100vh - env(safe-area-inset-top,0px)
 #lock .er{color:#ffb4b4;font-size:13px;min-height:20px}
 </style>
 </head>
-<body>
+<body><i id="fdT"></i><i id="fdB"></i>
 <div id="sp"><div class="rg"><svg viewBox="0 0 150 150"><defs><linearGradient id="spg"><stop offset="0" stop-color="#43a8e0"/><stop offset="1" stop-color="#4fb27a"/></linearGradient></defs><circle class="c0" cx="75" cy="75" r="70"/><circle class="c1" id="spC" cx="75" cy="75" r="70"/></svg><div class="in"><img src="logo.png" alt=""></div></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><div class="hi" id="spHi">أهلاً بيك 👋</div><div class="pc" id="spP"></div><div class="ft">© 2026 محمد عبدالله</div></div>
 <div id="sb"></div><iframe id="app" class="full" title="نظام الموارد البشرية" allow="clipboard-write; camera; microphone"></iframe>
 <div id="ins"><img src="icon-192.png" alt=""><div class="t" id="insT"></div><button class="go" id="insGo" type="button">تثبيت</button><button class="x" id="insX" type="button">مش دلوقتي</button></div>
@@ -203,7 +204,7 @@ window.addEventListener('message', (e) => {
 (() => { const m = document.querySelector('meta[name=theme-color]'), de = document.documentElement, spx = document.getElementById('sp'); let last = '';
   const paint = () => { const off = spx && spx.classList.contains('off'), k = !off ? 'sp' : de.classList.contains('in') ? 'in' : 'lg'; if (k === last) return; last = k;
     const c = {sp: ['#0c1852', '#060d33'], lg: ['#163464', '#0e1d36'], in: ['#ffffff', '#ffffff']}[k];
-    if (m) m.content = c[0]; de.style.background = c[1]; document.body.style.background = 'transparent'; };
+    if (m) m.content = c[0]; de.style.background = c[1]; de.classList.toggle('ink', k === 'in'); const t = document.getElementById('fdT'), b = document.getElementById('fdB'); if (t) t.style.background = 'linear-gradient(' + c[0] + ',' + c[0] + '00)'; if (b) b.style.background = 'linear-gradient(' + c[1] + '00,' + c[1] + ')'; document.body.style.background = 'transparent'; };
   paint(); setInterval(paint, 300); })();
 </script>
 </body>
