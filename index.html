@@ -15,6 +15,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sans-serif;overflow:hidden}
+#app.full{top:0!important;bottom:0!important;height:100%!important}
+#sb{position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);background:#fff;display:none;z-index:1}html.in #sb{display:block}
 #app{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:#f3f6fb;opacity:0;transition:opacity .35s}
 #app.on{opacity:1}
 #sp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;background:radial-gradient(circle at 50% 40%,#1c2f8a 0,#0a154b 60%,#060c30 100%);transition:opacity .4s;z-index:2}
@@ -52,7 +54,7 @@ html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sa
 </head>
 <body>
 <div id="sp"><div class="rg"><svg viewBox="0 0 150 150"><defs><linearGradient id="spg"><stop offset="0" stop-color="#43a8e0"/><stop offset="1" stop-color="#4fb27a"/></linearGradient></defs><circle class="c0" cx="75" cy="75" r="70"/><circle class="c1" id="spC" cx="75" cy="75" r="70"/></svg><div class="in"><img src="logo.png" alt=""></div></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><div class="hi" id="spHi">أهلاً بيك 👋</div><div class="pc" id="spP"></div><div class="ft">© 2026 محمد عبدالله</div></div>
-<iframe id="app" title="نظام الموارد البشرية" allow="clipboard-write; camera; microphone"></iframe>
+<div id="sb"></div><iframe id="app" class="full" title="نظام الموارد البشرية" allow="clipboard-write; camera; microphone"></iframe>
 <div id="ins"><img src="icon-192.png" alt=""><div class="t" id="insT"></div><button class="go" id="insGo" type="button">تثبيت</button><button class="x" id="insX" type="button">مش دلوقتي</button></div>
 <div id="lock" role="button" aria-label="الدخول بالوش أو البصمة"><div class="lg"><img src="logo.png" alt=""></div><div class="fid"><svg viewBox="0 0 24 24" fill="none" stroke="#43a8e0" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.5 1.2 3.5 1.2 5 0"/></svg></div><h2>دوس في أي مكان للدخول</h2><p>بالوش أو البصمة</p><div class="er" id="lockEr"></div><button class="pw" id="lockPw" type="button">ادخل بالباسورد</button></div>
 <div id="bio" class="ins"><img src="icon-192.png" alt=""><div class="t" id="bioT"></div><button class="go" id="bioGo" type="button">دخول</button><button class="x" id="bioX" type="button">بالباسورد</button></div>
@@ -107,6 +109,7 @@ const ub64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')
 const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
 let SRC = null, logged = false, asked = false;
 // "افتكرني": الباسورد بيتحفظ هنا في صفحة الأبلكيشن (على الجهاز ده بس) — لأن تخزين صفحة النظام جوه الأبلكيشن بيتمسح/بيتقفل في الموبايل
+let rtN = 0; const frameIn = (on) => { document.getElementById('app').classList.toggle('full', !on); document.documentElement.classList.toggle('in', !!on); if (on) rtN = 0; };
 const KK = 'hrKeep1', kGet = () => { try { return localStorage.getItem(KK) || ''; } catch (e) { return ''; } }, kSet = (p) => { try { p ? localStorage.setItem(KK, p) : localStorage.removeItem(KK); } catch (e) {} };
 const canBio = async () => { try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; } };
 const show = (html, goTxt, onGo, xTxt, onX) => { box.style.display = 'none'; BT.innerHTML = html; bGo.textContent = goTxt; bGo.onclick = onGo; bX.textContent = xTxt; bX.onclick = onX || (() => { bio.style.display = 'none'; }); bio.style.display = 'flex'; };
@@ -144,6 +147,8 @@ const enroll = async (pin) => {
 window.addEventListener('message', async (e) => {
   if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname) || !e.data || !e.data.t) return;
   const d = e.data; SRC = e.source;
+  if (d.t === 'hr-ready' || d.t === 'hr-pin') frameIn(d.t === 'hr-pin' || !!d.logged); else if (d.t === 'hr-out') frameIn(false);
+  if (d.t === 'hr-retry') { if (rtN++ < 6 && kGet()) setTimeout(() => { if (!logged && SRC) SRC.postMessage({t: 'hr-login', pin: kGet()}, '*'); }, 2500); return; }
   if (d.t === 'hr-ready') { logged = !!d.logged; if (logged) { lockOff(); return; } if (pend) { SRC.postMessage({t: 'hr-login', pin: pend}, '*'); pend = null; lockOff(); return; } if (kGet() && !autoTried) { autoTried = true; SRC.postMessage({t: 'hr-login', pin: kGet()}, '*'); } else if (ld() && !autoTried) autoUnlock(); else offerLogin(); } // إصدار 206: الدخول المحفوظ الأول (من غير بصمة ولا باسورد) — البصمة بس بعد الخروج
   else if (d.t === 'hr-out') { logged = false; kSet(''); offerLogin(); }
   else if (d.t === 'hr-bad') { kSet(''); sv(null); show('الباسورد اتغيّر — ادخل بالباسورد الجديد وفعّل البصمة تاني.', 'تمام', hide, 'إغلاق'); }
