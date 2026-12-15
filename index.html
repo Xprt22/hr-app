@@ -111,7 +111,7 @@ const ub64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')
 const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
 let SRC = null, logged = false, asked = false;
 // "افتكرني": الباسورد بيتحفظ هنا في صفحة الأبلكيشن (على الجهاز ده بس) — لأن تخزين صفحة النظام جوه الأبلكيشن بيتمسح/بيتقفل في الموبايل
-let rtN = 0; const frameIn = (on) => { document.getElementById('app').classList.toggle('full', !on); document.documentElement.classList.toggle('in', !!on); try { document.querySelector('meta[name=theme-color]').content = on ? '#ffffff' : '#0a154b'; } catch (e) {} if (on) rtN = 0; };
+let rtN = 0; const frameIn = (on) => { document.getElementById('app').classList.toggle('full', !on); document.documentElement.classList.toggle('in', !!on);  if (on) rtN = 0; };
 const KK = 'hrKeep1', kGet = () => { try { return localStorage.getItem(KK) || ''; } catch (e) { return ''; } }, kSet = (p) => { try { p ? localStorage.setItem(KK, p) : localStorage.removeItem(KK); } catch (e) {} };
 const canBio = async () => { try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; } };
 const show = (html, goTxt, onGo, xTxt, onX) => { box.style.display = 'none'; BT.innerHTML = html; bGo.textContent = goTxt; bGo.onclick = onGo; bX.textContent = xTxt; bX.onclick = onX || (() => { bio.style.display = 'none'; }); bio.style.display = 'flex'; };
@@ -198,6 +198,13 @@ window.addEventListener('message', (e) => {
   else if (d.t === 'hr-badge') setBadge(+d.n || 0);
   else if (d.t === 'hr-push-ok') { if (d.n != null) setBadge(+d.n || 0); }
 });
+
+/* لون شريط الساعة فوق والمساحة اللي تحت = لون الشاشة اللي ظاهرة (الفتح / الدخول / بعد الدخول) */
+(() => { const m = document.querySelector('meta[name=theme-color]'), de = document.documentElement, spx = document.getElementById('sp'); let last = '';
+  const paint = () => { const k = de.classList.contains('in') ? 'in' : (spx && spx.classList.contains('off') ? 'lg' : 'sp'); if (k === last) return; last = k;
+    const c = {sp: ['#0c1952', '#060e35'], lg: ['#1a3468', '#0f213e'], in: ['#ffffff', '#ffffff']}[k];
+    if (m) m.content = c[0]; de.style.background = 'linear-gradient(' + c[0] + ' 50%,' + c[1] + ' 50%)'; document.body.style.background = 'transparent'; };
+  paint(); setInterval(paint, 300); })();
 </script>
 </body>
 </html>
