@@ -201,9 +201,9 @@ window.addEventListener('message', (e) => {
 
 /* لون شريط الساعة فوق والمساحة اللي تحت = لون الشاشة اللي ظاهرة (الفتح / الدخول / بعد الدخول) */
 (() => { const m = document.querySelector('meta[name=theme-color]'), de = document.documentElement, spx = document.getElementById('sp'); let last = '';
-  const paint = () => { const k = de.classList.contains('in') ? 'in' : (spx && spx.classList.contains('off') ? 'lg' : 'sp'); if (k === last) return; last = k;
-    const c = {sp: ['#0c1952', '#060e35'], lg: ['#1a3468', '#0f213e'], in: ['#ffffff', '#ffffff']}[k];
-    if (m) m.content = c[0]; de.style.background = 'linear-gradient(' + c[0] + ' 50%,' + c[1] + ' 50%)'; document.body.style.background = 'transparent'; };
+  const paint = () => { const off = spx && spx.classList.contains('off'), k = !off ? 'sp' : de.classList.contains('in') ? 'in' : 'lg'; if (k === last) return; last = k;
+    const c = {sp: ['#0c1852', '#060d33'], lg: ['#163464', '#0e1d36'], in: ['#ffffff', '#ffffff']}[k];
+    if (m) m.content = c[0]; de.style.background = c[1]; document.body.style.background = 'transparent'; };
   paint(); setInterval(paint, 300); })();
 </script>
 </body>
