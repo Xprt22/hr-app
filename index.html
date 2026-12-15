@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0a154b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="د. هبه HR">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -15,6 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sans-serif;overflow:hidden}
+html.in,html.in body{background:#fff}
 #app.full{top:0!important;bottom:0!important;height:100%!important}
 #sb{position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);background:#fff;display:none;z-index:1}html.in #sb{display:block}
 #app{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:#f3f6fb;opacity:0;transition:opacity .35s}
@@ -109,7 +110,7 @@ const ub64 = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')
 const rnd = (n) => crypto.getRandomValues(new Uint8Array(n));
 let SRC = null, logged = false, asked = false;
 // "افتكرني": الباسورد بيتحفظ هنا في صفحة الأبلكيشن (على الجهاز ده بس) — لأن تخزين صفحة النظام جوه الأبلكيشن بيتمسح/بيتقفل في الموبايل
-let rtN = 0; const frameIn = (on) => { document.getElementById('app').classList.toggle('full', !on); document.documentElement.classList.toggle('in', !!on); if (on) rtN = 0; };
+let rtN = 0; const frameIn = (on) => { document.getElementById('app').classList.toggle('full', !on); document.documentElement.classList.toggle('in', !!on); try { document.querySelector('meta[name=theme-color]').content = on ? '#ffffff' : '#0a154b'; } catch (e) {} if (on) rtN = 0; };
 const KK = 'hrKeep1', kGet = () => { try { return localStorage.getItem(KK) || ''; } catch (e) { return ''; } }, kSet = (p) => { try { p ? localStorage.setItem(KK, p) : localStorage.removeItem(KK); } catch (e) {} };
 const canBio = async () => { try { return !!(window.PublicKeyCredential && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); } catch (e) { return false; } };
 const show = (html, goTxt, onGo, xTxt, onX) => { box.style.display = 'none'; BT.innerHTML = html; bGo.textContent = goTxt; bGo.onclick = onGo; bX.textContent = xTxt; bX.onclick = onX || (() => { bio.style.display = 'none'; }); bio.style.display = 'flex'; };
