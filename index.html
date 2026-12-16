@@ -107,7 +107,7 @@ window.addEventListener('message', (e) => { try { if (!/\.googleusercontent\.com
   else if (d.t === 'hr-bad' || d.t === 'hr-out') setTimeout(done, 150); } catch (x) {} });
 setTimeout(done, 20000);
 f.src = URL_;
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { try { r.update(); } catch (e) {} }).catch(() => {});
 // زرار التثبيت
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const box = document.getElementById('ins'), T = document.getElementById('insT'), go = document.getElementById('insGo');
