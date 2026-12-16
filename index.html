@@ -22,8 +22,8 @@ html.in #app{bottom:0!important;height:calc(100vh - env(safe-area-inset-top,0px)
 #sb{position:fixed;left:0;right:0;bottom:0;height:env(safe-area-inset-bottom,0px);background:#fff;display:none;z-index:1}
 #app{position:fixed;left:0;right:0;top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);width:100%;height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));border:0;background:#f3f6fb;opacity:0;transition:opacity .35s}
 #app.on{opacity:1}
-#sp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;background:radial-gradient(circle at 50% 40%,#1c2f8a 0,#0a154b 60%,#060c30 100%);transition:opacity .4s;z-index:2}
-#sp.off{opacity:0;pointer-events:none}
+#sp{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#fff;background:radial-gradient(circle at 50% 40%,#1c2f8a 0,#0a154b 60%,#060c30 100%);transition:opacity .5s,transform .5s;z-index:2}
+#sp.off{opacity:0;pointer-events:none;transform:scale(1.08)}
 .lg{width:104px;height:104px;border-radius:26px;background:#fff;display:flex;align-items:center;justify-content:center;animation:b 1.6s ease-in-out infinite}
 .lg img{width:78px}
 @keyframes b{50%{transform:scale(1.06)}}
@@ -74,17 +74,22 @@ const f = document.getElementById('app'), sp = document.getElementById('sp');
 const spC = document.getElementById('spC'), spP = document.getElementById('spP'), C_LEN = 440;
 const spK = document.getElementById('spK'), spX = spK.getContext('2d'), KW = 300, KH = 64, KD = Math.min(2, window.devicePixelRatio || 1);
 spK.width = KW * KD; spK.height = KH * KD; spX.scale(KD, KD);
-let spPts = null, spSeed = 7; const spR = () => { spSeed = (spSeed * 16807) % 2147483647; return spSeed / 2147483647; };
-const spInit = () => { const o = document.createElement('canvas'); o.width = KW; o.height = KH; const g = o.getContext('2d'); g.direction = 'ltr'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 44px Lexend, sans-serif';
-  if ('letterSpacing' in g) g.letterSpacing = '4px'; g.fillStyle = '#fff'; g.fillText('LOADING', KW / 2, KH / 2 + 2); const d = g.getImageData(0, 0, KW, KH).data, P = [];
-  for (let y = 0; y < KH; y += 3) for (let x = 0; x < KW; x += 3) if (d[(y * KW + x) * 4 + 3] > 128) P.push({ tx: x, ty: y, sx: spR() * KW * 3 - KW, sy: spR() * 500 - 250, d: spR(), c: spR() < .5 ? '#ffffff' : (spR() < .6 ? '#43a8e0' : '#4fb27a') });
-  spPts = P; };
-const spDraw = (p, t, burst) => { if (!spPts) return; spX.clearRect(0, 0, KW, KH);
-  spPts.forEach(q => { let k = Math.max(0, Math.min(1, (p * 1.15 - q.d * .6) / .4)); k = 1 - Math.pow(1 - k, 3); let x = q.sx + (q.tx - q.sx) * k, y = q.sy + (q.ty - q.sy) * k;
-    if (burst > .35) { const f = (burst - .35) / .65; x += (q.tx - KW / 2) * f * 3; y += (q.ty - KH / 2) * f * 6; }
-    spX.globalAlpha = k < 1 ? .35 + .65 * k : (.6 + .4 * Math.sin(t / 200 + q.d * 20)) * (burst > .35 ? 1 - (burst - .35) / .65 : 1);
-    spX.fillStyle = q.c; spX.shadowColor = q.c; spX.shadowBlur = k >= 1 ? 6 : 0; spX.beginPath(); spX.arc(x, y, k >= 1 ? 1.5 : 1.1, 0, 7); spX.fill(); });
-  spX.globalAlpha = 1; spX.shadowBlur = 0; };
+let spMask = null, spBub = [], spSeed = 7; const spR = () => { spSeed = (spSeed * 16807) % 2147483647; return spSeed / 2147483647; };
+const spTxt = g => { g.direction = 'ltr'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 44px Lexend, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '4px'; };
+const spInit = () => { spMask = document.createElement('canvas'); spMask.width = KW * KD; spMask.height = KH * KD; const g = spMask.getContext('2d'); g.scale(KD, KD); spTxt(g); g.fillStyle = '#000'; g.fillText('LOADING', KW / 2, KH / 2 + 2); };
+const spLay = document.createElement('canvas'); spLay.width = KW * KD; spLay.height = KH * KD; const spG = spLay.getContext('2d');
+const spDraw = (p, t, fin) => { if (!spMask) return; const x = spX; x.clearRect(0, 0, KW, KH);
+  x.save(); spTxt(x); x.lineWidth = 1.4; x.strokeStyle = 'rgba(255,255,255,.25)'; x.strokeText('LOADING', KW / 2, KH / 2 + 2); x.restore();
+  const g = spG; g.setTransform(KD, 0, 0, KD, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, KW, KH);
+  const top = KH * (0.84 - 0.68 * p), sh = (t * 0.00015) % 1, gr = g.createLinearGradient(0, 0, KW, KH);
+  [[0, '#ffffff'], [.18, '#8fd0f2'], [.35, '#43a8e0'], [.52, '#e3f4fd'], [.7, '#5fb8e6'], [.86, '#ffffff']].forEach(a => gr.addColorStop((a[0] + sh) % 1, a[1]));
+  g.fillStyle = 'rgba(67,168,224,.55)'; g.beginPath(); g.moveTo(0, KH); for (let i = 0; i <= KW; i += 4) g.lineTo(i, top + 3 + Math.sin(i / 22 + t / 420) * 3.5); g.lineTo(KW, KH); g.fill();
+  g.fillStyle = gr; g.beginPath(); g.moveTo(0, KH); for (let i = 0; i <= KW; i += 4) g.lineTo(i, top + Math.sin(i / 28 - t / 300) * 3 + Math.sin(i / 11 + t / 500) * 1.2); g.lineTo(KW, KH); g.fill();
+  if (p > .05 && spR() < .35) spBub.push({ x: spR() * KW, y: KH, r: .8 + spR() * 2, v: .3 + spR() * .6 });
+  spBub = spBub.filter(b => { b.y -= b.v; b.x += Math.sin(b.y / 6) * .3; if (b.y < top) return false; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = .8; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.stroke(); return true; });
+  const sx = ((t * 0.12) % (KW + 160)) - 80, sg = g.createLinearGradient(sx - 40, 0, sx + 40, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,' + (fin ? .95 : .45) + ')'); sg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sg; g.fillRect(0, 0, KW, KH);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(spMask, 0, 0);
+  x.save(); x.shadowColor = 'rgba(67,168,224,.7)'; x.shadowBlur = fin ? 22 : 12; x.drawImage(spLay, 0, 0, KW, KH); x.restore(); };
 (document.fonts && document.fonts.load ? document.fonts.load('800 44px Lexend') : Promise.resolve()).then(spInit, spInit);
 let spOff = false, shown = 0, tgt = 0.04, cap = 0.22, waitShown = false;
 const stage = (t, c) => { tgt = Math.max(tgt, t); cap = Math.max(cap, c); };
@@ -92,7 +97,7 @@ const MSG = [[0, 'بنجهّز النظام…'], [0.3, 'بنتصل بالنظا
 const tick = () => { if (spOff) return; tgt = Math.min(cap, tgt + 0.0007); shown += (tgt - shown) * 0.08; spC.style.strokeDashoffset = String(C_LEN * (1 - shown)); spDraw(shown, performance.now(), 0);
   let m = ''; MSG.forEach(x => { if (shown >= x[0]) m = x[1]; }); spP.textContent = m + ' ' + Math.round(shown * 100) + '%'; requestAnimationFrame(tick); };
 requestAnimationFrame(tick);
-const done = () => { if (spOff) return; spOff = true; spC.style.strokeDashoffset = '0'; { const t0 = performance.now(), s0 = shown; const fin = t => { const e = (t - t0) / 1000; spDraw(s0 + (1 - s0) * Math.min(1, e / .35), t, Math.min(1, e)); if (e < 1) requestAnimationFrame(fin); }; requestAnimationFrame(fin); } spP.textContent = 'خلاص 👌 100%'; setTimeout(() => { f.classList.add('on'); sp.classList.add('off'); }, 850); };
+const done = () => { if (spOff) return; spOff = true; spC.style.strokeDashoffset = '0'; { const t0 = performance.now(), s0 = shown; const fin = t => { const e = (t - t0) / 900; spDraw(s0 + (1 - s0) * Math.min(1, e / .4), t, e > .4); if (e < 1) requestAnimationFrame(fin); }; requestAnimationFrame(fin); } spP.textContent = 'خلاص 👌 100%'; setTimeout(() => { f.classList.add('on'); sp.classList.add('off'); }, 850); };
 f.addEventListener('load', () => { stage(0.3, 0.45); setTimeout(() => { if (!waitShown) done(); }, 4000); });
 window.addEventListener('message', (e) => { try { if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname) || !e.data) return; const d = e.data;
   if (d.t === 'hr-ready') { stage(0.45, 0.55); if (d.logged || kGet()) { waitShown = true; setTimeout(done, 15000); } else setTimeout(done, 150); }
