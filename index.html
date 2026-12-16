@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Lexend:wght@800&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sans-serif;overflow:hidden}
 html.in,html.in body{background:#fff}
@@ -36,6 +36,11 @@ html.in #app{bottom:0!important;height:calc(100vh - env(safe-area-inset-top,0px)
 #sp h1{margin:8px 0 0;font-size:19px;opacity:0;animation:up .6s .5s forwards}
 #sp p{margin:0;color:#a9c4f0;font-size:13px;opacity:0;animation:up .6s .75s forwards}
 #sp .hi{margin-top:14px;font-size:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 16px;border-radius:999px;opacity:0;animation:up .6s 1s forwards}
+#sp canvas{margin-top:12px;width:300px;height:64px;direction:ltr}
+.rg .c1{filter:drop-shadow(0 0 6px rgba(67,168,224,.75))}
+.rg .in{position:relative;overflow:hidden}.rg .in img{position:relative}
+.rg .in:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.9) 50%,transparent 65%);transform:translateX(-120%);animation:spsh 2.6s ease-in-out infinite}
+@keyframes spsh{60%,100%{transform:translateX(120%)}}
 #sp .pc{font-size:12px;color:#8fa6d6;min-height:18px;margin-top:2px}
 #sp .ft{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));font-size:11px;color:#7f93c4}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
@@ -56,7 +61,7 @@ html.in #app{bottom:0!important;height:calc(100vh - env(safe-area-inset-top,0px)
 </style>
 </head>
 <body><i id="fdT"></i><i id="fdB"></i>
-<div id="sp"><div class="rg"><svg viewBox="0 0 150 150"><defs><linearGradient id="spg"><stop offset="0" stop-color="#43a8e0"/><stop offset="1" stop-color="#4fb27a"/></linearGradient></defs><circle class="c0" cx="75" cy="75" r="70"/><circle class="c1" id="spC" cx="75" cy="75" r="70"/></svg><div class="in"><img src="logo.png" alt=""></div></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><div class="hi" id="spHi">أهلاً بيك 👋</div><div class="pc" id="spP"></div><div class="ft">© 2026 محمد عبدالله</div></div>
+<div id="sp"><div class="rg"><svg viewBox="0 0 150 150"><defs><linearGradient id="spg"><stop offset="0" stop-color="#43a8e0"/><stop offset="1" stop-color="#4fb27a"/></linearGradient></defs><circle class="c0" cx="75" cy="75" r="70"/><circle class="c1" id="spC" cx="75" cy="75" r="70"/></svg><div class="in"><img src="logo.png" alt=""></div></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><canvas id="spK" aria-label="Loading"></canvas><div class="pc" id="spP"></div><div class="ft">© 2026 محمد عبدالله</div></div>
 <div id="sb"></div><iframe id="app" class="full" title="نظام الموارد البشرية" allow="clipboard-write; camera; microphone"></iframe>
 <div id="ins"><img src="icon-192.png" alt=""><div class="t" id="insT"></div><button class="go" id="insGo" type="button">تثبيت</button><button class="x" id="insX" type="button">مش دلوقتي</button></div>
 <div id="lock" role="button" aria-label="الدخول بالوش أو البصمة"><div class="lg"><img src="logo.png" alt=""></div><div class="fid"><svg viewBox="0 0 24 24" fill="none" stroke="#43a8e0" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.5 1.2 3.5 1.2 5 0"/></svg></div><h2>دوس في أي مكان للدخول</h2><p>بالوش أو البصمة</p><div class="er" id="lockEr"></div><button class="pw" id="lockPw" type="button">ادخل بالباسورد</button></div>
@@ -67,14 +72,27 @@ const URL_ = 'https://script.google.com/macros/s/AKfycby2iKY_eAR-gcJYJeypMncg59C
 const f = document.getElementById('app'), sp = document.getElementById('sp');
 // إصدار 239/241: الدايرة بتتملي مع الفتح الحقيقي: تحميل الصفحة ← النظام جاهز ← الدخول ← النظام بيبعت نسبة تحميل الصفحة (hr-prog) ← الصفحة ظهرت (hr-shown)
 const spC = document.getElementById('spC'), spP = document.getElementById('spP'), C_LEN = 440;
-{ const h = new Date().getHours(); document.getElementById('spHi').textContent = (h >= 5 && h < 12 ? 'صباح الخير' : 'مساء الخير') + ' 👋'; }
+const spK = document.getElementById('spK'), spX = spK.getContext('2d'), KW = 300, KH = 64, KD = Math.min(2, window.devicePixelRatio || 1);
+spK.width = KW * KD; spK.height = KH * KD; spX.scale(KD, KD);
+let spPts = null, spSeed = 7; const spR = () => { spSeed = (spSeed * 16807) % 2147483647; return spSeed / 2147483647; };
+const spInit = () => { const o = document.createElement('canvas'); o.width = KW; o.height = KH; const g = o.getContext('2d'); g.direction = 'ltr'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 44px Lexend, sans-serif';
+  if ('letterSpacing' in g) g.letterSpacing = '4px'; g.fillStyle = '#fff'; g.fillText('LOADING', KW / 2, KH / 2 + 2); const d = g.getImageData(0, 0, KW, KH).data, P = [];
+  for (let y = 0; y < KH; y += 3) for (let x = 0; x < KW; x += 3) if (d[(y * KW + x) * 4 + 3] > 128) P.push({ tx: x, ty: y, sx: spR() * KW * 3 - KW, sy: spR() * 500 - 250, d: spR(), c: spR() < .5 ? '#ffffff' : (spR() < .6 ? '#43a8e0' : '#4fb27a') });
+  spPts = P; };
+const spDraw = (p, t, burst) => { if (!spPts) return; spX.clearRect(0, 0, KW, KH);
+  spPts.forEach(q => { let k = Math.max(0, Math.min(1, (p * 1.15 - q.d * .6) / .4)); k = 1 - Math.pow(1 - k, 3); let x = q.sx + (q.tx - q.sx) * k, y = q.sy + (q.ty - q.sy) * k;
+    if (burst > .35) { const f = (burst - .35) / .65; x += (q.tx - KW / 2) * f * 3; y += (q.ty - KH / 2) * f * 6; }
+    spX.globalAlpha = k < 1 ? .35 + .65 * k : (.6 + .4 * Math.sin(t / 200 + q.d * 20)) * (burst > .35 ? 1 - (burst - .35) / .65 : 1);
+    spX.fillStyle = q.c; spX.shadowColor = q.c; spX.shadowBlur = k >= 1 ? 6 : 0; spX.beginPath(); spX.arc(x, y, k >= 1 ? 1.5 : 1.1, 0, 7); spX.fill(); });
+  spX.globalAlpha = 1; spX.shadowBlur = 0; };
+(document.fonts && document.fonts.load ? document.fonts.load('800 44px Lexend') : Promise.resolve()).then(spInit, spInit);
 let spOff = false, shown = 0, tgt = 0.04, cap = 0.22, waitShown = false;
 const stage = (t, c) => { tgt = Math.max(tgt, t); cap = Math.max(cap, c); };
 const MSG = [[0, 'بنجهّز النظام…'], [0.3, 'بنتصل بالنظام…'], [0.5, 'بندخّلك…'], [0.6, 'بنجيب بياناتك…'], [0.9, 'قربنا نخلص…']];
-const tick = () => { if (spOff) return; tgt = Math.min(cap, tgt + 0.0007); shown += (tgt - shown) * 0.08; spC.style.strokeDashoffset = String(C_LEN * (1 - shown));
+const tick = () => { if (spOff) return; tgt = Math.min(cap, tgt + 0.0007); shown += (tgt - shown) * 0.08; spC.style.strokeDashoffset = String(C_LEN * (1 - shown)); spDraw(shown, performance.now(), 0);
   let m = ''; MSG.forEach(x => { if (shown >= x[0]) m = x[1]; }); spP.textContent = m + ' ' + Math.round(shown * 100) + '%'; requestAnimationFrame(tick); };
 requestAnimationFrame(tick);
-const done = () => { if (spOff) return; spOff = true; spC.style.strokeDashoffset = '0'; spP.textContent = 'خلاص 👌 100%'; setTimeout(() => { f.classList.add('on'); sp.classList.add('off'); }, 350); };
+const done = () => { if (spOff) return; spOff = true; spC.style.strokeDashoffset = '0'; { const t0 = performance.now(), s0 = shown; const fin = t => { const e = (t - t0) / 1000; spDraw(s0 + (1 - s0) * Math.min(1, e / .35), t, Math.min(1, e)); if (e < 1) requestAnimationFrame(fin); }; requestAnimationFrame(fin); } spP.textContent = 'خلاص 👌 100%'; setTimeout(() => { f.classList.add('on'); sp.classList.add('off'); }, 850); };
 f.addEventListener('load', () => { stage(0.3, 0.45); setTimeout(() => { if (!waitShown) done(); }, 4000); });
 window.addEventListener('message', (e) => { try { if (!/\.googleusercontent\.com$/.test(new URL(e.origin).hostname) || !e.data) return; const d = e.data;
   if (d.t === 'hr-ready') { stage(0.45, 0.55); if (d.logged || kGet()) { waitShown = true; setTimeout(done, 15000); } else setTimeout(done, 150); }
