@@ -12,7 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Lexend:wght@800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;background:#0a154b;font-family:Cairo,system-ui,sans-serif;overflow:hidden}
 html.in,html.in body{background:#fff}
@@ -61,7 +61,7 @@ html.in #app{bottom:0!important;height:calc(100vh - env(safe-area-inset-top,0px)
 </style>
 </head>
 <body><i id="fdT"></i><i id="fdB"></i>
-<div id="sp"><div class="rg"><svg viewBox="0 0 150 150"><defs><linearGradient id="spg"><stop offset="0" stop-color="#43a8e0"/><stop offset="1" stop-color="#4fb27a"/></linearGradient></defs><circle class="c0" cx="75" cy="75" r="70"/><circle class="c1" id="spC" cx="75" cy="75" r="70"/></svg><div class="in"><img src="logo.png" alt=""></div></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><canvas id="spK" aria-label="Loading"></canvas><div class="pc" id="spP"></div><div class="ft">© 2026 محمد عبدالله</div></div>
+<div id="sp"><div class="rg"><svg viewBox="0 0 150 150"><defs><linearGradient id="spg"><stop offset="0" stop-color="#43a8e0"/><stop offset="1" stop-color="#4fb27a"/></linearGradient></defs><circle class="c0" cx="75" cy="75" r="70"/><circle class="c1" id="spC" cx="75" cy="75" r="70"/></svg><div class="in"><img src="logo.png" alt=""></div></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><div class="pc" id="spP"></div><div class="ft">© 2026 محمد عبدالله</div></div>
 <div id="sb"></div><iframe id="app" class="full" title="نظام الموارد البشرية" allow="clipboard-write; camera; microphone"></iframe>
 <div id="ins"><img src="icon-192.png" alt=""><div class="t" id="insT"></div><button class="go" id="insGo" type="button">تثبيت</button><button class="x" id="insX" type="button">مش دلوقتي</button></div>
 <div id="lock" role="button" aria-label="الدخول بالوش أو البصمة"><div class="lg"><img src="logo.png" alt=""></div><div class="fid"><svg viewBox="0 0 24 24" fill="none" stroke="#43a8e0" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.5 1.2 3.5 1.2 5 0"/></svg></div><h2>دوس في أي مكان للدخول</h2><p>بالوش أو البصمة</p><div class="er" id="lockEr"></div><button class="pw" id="lockPw" type="button">ادخل بالباسورد</button></div>
@@ -72,25 +72,7 @@ const URL_ = 'https://script.google.com/macros/s/AKfycby2iKY_eAR-gcJYJeypMncg59C
 const f = document.getElementById('app'), sp = document.getElementById('sp');
 // إصدار 239/241: الدايرة بتتملي مع الفتح الحقيقي: تحميل الصفحة ← النظام جاهز ← الدخول ← النظام بيبعت نسبة تحميل الصفحة (hr-prog) ← الصفحة ظهرت (hr-shown)
 const spC = document.getElementById('spC'), spP = document.getElementById('spP'), C_LEN = 440;
-const spK = document.getElementById('spK'), spX = spK.getContext('2d'), KW = 300, KH = 64, KD = Math.min(2, window.devicePixelRatio || 1);
-spK.width = KW * KD; spK.height = KH * KD; spX.scale(KD, KD);
-let spMask = null, spBub = [], spSeed = 7; const spR = () => { spSeed = (spSeed * 16807) % 2147483647; return spSeed / 2147483647; };
-const spTxt = g => { g.direction = 'ltr'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 44px Lexend, sans-serif'; if ('letterSpacing' in g) g.letterSpacing = '4px'; };
-const spInit = () => { spMask = document.createElement('canvas'); spMask.width = KW * KD; spMask.height = KH * KD; const g = spMask.getContext('2d'); g.scale(KD, KD); spTxt(g); g.fillStyle = '#000'; g.fillText('LOADING', KW / 2, KH / 2 + 2); };
-const spLay = document.createElement('canvas'); spLay.width = KW * KD; spLay.height = KH * KD; const spG = spLay.getContext('2d');
-const spDraw = (p, t, fin) => { if (!spMask) return; const x = spX; x.clearRect(0, 0, KW, KH);
-  x.save(); spTxt(x); x.lineWidth = 1.4; x.strokeStyle = 'rgba(255,255,255,.25)'; x.strokeText('LOADING', KW / 2, KH / 2 + 2); x.restore();
-  const g = spG; g.setTransform(KD, 0, 0, KD, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, KW, KH);
-  const top = KH * (0.84 - 0.68 * p), sh = (t * 0.00015) % 1, gr = g.createLinearGradient(0, 0, KW, KH);
-  [[0, '#ffffff'], [.18, '#8fd0f2'], [.35, '#43a8e0'], [.52, '#e3f4fd'], [.7, '#5fb8e6'], [.86, '#ffffff']].forEach(a => gr.addColorStop((a[0] + sh) % 1, a[1]));
-  g.fillStyle = 'rgba(67,168,224,.55)'; g.beginPath(); g.moveTo(0, KH); for (let i = 0; i <= KW; i += 4) g.lineTo(i, top + 3 + Math.sin(i / 22 + t / 420) * 3.5); g.lineTo(KW, KH); g.fill();
-  g.fillStyle = gr; g.beginPath(); g.moveTo(0, KH); for (let i = 0; i <= KW; i += 4) g.lineTo(i, top + Math.sin(i / 28 - t / 300) * 3 + Math.sin(i / 11 + t / 500) * 1.2); g.lineTo(KW, KH); g.fill();
-  if (p > .05 && spR() < .35) spBub.push({ x: spR() * KW, y: KH, r: .8 + spR() * 2, v: .3 + spR() * .6 });
-  spBub = spBub.filter(b => { b.y -= b.v; b.x += Math.sin(b.y / 6) * .3; if (b.y < top) return false; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = .8; g.beginPath(); g.arc(b.x, b.y, b.r, 0, 7); g.stroke(); return true; });
-  const sx = ((t * 0.12) % (KW + 160)) - 80, sg = g.createLinearGradient(sx - 40, 0, sx + 40, 0); sg.addColorStop(0, 'rgba(255,255,255,0)'); sg.addColorStop(.5, 'rgba(255,255,255,' + (fin ? .95 : .45) + ')'); sg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = sg; g.fillRect(0, 0, KW, KH);
-  g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-in'; g.drawImage(spMask, 0, 0);
-  x.save(); x.shadowColor = 'rgba(67,168,224,.7)'; x.shadowBlur = fin ? 22 : 12; x.drawImage(spLay, 0, 0, KW, KH); x.restore(); };
-(document.fonts && document.fonts.load ? document.fonts.load('800 44px Lexend') : Promise.resolve()).then(spInit, spInit);
+const spDraw = () => {}; /* v26: كلمة LOADING اتشالت — الشاشة لوجو + الدايرة بس */
 let spOff = false, shown = 0, tgt = 0.04, cap = 0.22, waitShown = false;
 const stage = (t, c) => { tgt = Math.max(tgt, t); cap = Math.max(cap, c); };
 const MSG = [[0, 'بنجهّز النظام…'], [0.3, 'بنتصل بالنظام…'], [0.5, 'بندخّلك…'], [0.6, 'بنجيب بياناتك…'], [0.9, 'قربنا نخلص…']];
