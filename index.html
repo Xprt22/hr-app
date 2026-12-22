@@ -42,7 +42,7 @@ html.in #app{bottom:0!important;height:calc(100vh - env(safe-area-inset-top,0px)
 .rg .in:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.9) 50%,transparent 65%);transform:translateX(-120%);animation:spsh 2.6s ease-in-out infinite}
 @keyframes spsh{60%,100%{transform:translateX(120%)}}
 #sp .pc{font-size:12px;color:#8fa6d6;min-height:18px;margin-top:2px}
-#sp .ft{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));font-size:11px;color:#7f93c4}
+#sp .ft{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));font-size:12px;color:rgba(255,255,255,.7);text-align:center;line-height:1.9}#sp .ft b{color:#fff;font-weight:700}#sp .ft i{display:block;width:max-content;margin:4px auto 0;font-style:normal;font-size:11px;padding:1px 10px;border-radius:20px;background:rgba(255,255,255,.1)}
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rg .in,#sp h1,#sp p,#sp .hi{animation:none;opacity:1;transform:none}}
 #ins,#bio,#nt{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;background:#fff;color:#0a154b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;align-items:center;gap:10px;font-size:14px}
@@ -61,7 +61,7 @@ html.in #app{bottom:0!important;height:calc(100vh - env(safe-area-inset-top,0px)
 </style>
 </head>
 <body><i id="fdT"></i><i id="fdB"></i>
-<div id="sp"><div class="rg"><svg viewBox="0 0 150 150"><defs><linearGradient id="spg"><stop offset="0" stop-color="#43a8e0"/><stop offset="1" stop-color="#4fb27a"/></linearGradient></defs><circle class="c0" cx="75" cy="75" r="70"/><circle class="c1" id="spC" cx="75" cy="75" r="70"/></svg><div class="in"><img src="logo.png" alt=""></div></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><div class="pc" id="spP"></div><div class="ft">© 2026 محمد عبدالله</div></div>
+<div id="sp"><div class="rg"><svg viewBox="0 0 150 150"><defs><linearGradient id="spg"><stop offset="0" stop-color="#43a8e0"/><stop offset="1" stop-color="#4fb27a"/></linearGradient></defs><circle class="c0" cx="75" cy="75" r="70"/><circle class="c1" id="spC" cx="75" cy="75" r="70"/></svg><div class="in"><img src="logo.png" alt=""></div></div><h1>صيدليات د. هبه الطرشوبي</h1><p>نظام الموارد البشرية</p><div class="pc" id="spP"></div><div class="ft"><b>© 2026 محمد عبدالله</b> — جميع الحقوق محفوظة<i>الإصدار 2026.12</i></div></div>
 <div id="sb"></div><iframe id="app" class="full" title="نظام الموارد البشرية" allow="clipboard-write; camera; microphone"></iframe>
 <div id="ins"><img src="icon-192.png" alt=""><div class="t" id="insT"></div><button class="go" id="insGo" type="button">تثبيت</button><button class="x" id="insX" type="button">مش دلوقتي</button></div>
 <div id="lock" role="button" aria-label="الدخول بالوش أو البصمة"><div class="lg"><img src="logo.png" alt=""></div><div class="fid"><svg viewBox="0 0 24 24" fill="none" stroke="#43a8e0" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.5 1.2 3.5 1.2 5 0"/></svg></div><h2>دوس في أي مكان للدخول</h2><p>بالوش أو البصمة</p><div class="er" id="lockEr"></div><button class="pw" id="lockPw" type="button">ادخل بالباسورد</button></div>
