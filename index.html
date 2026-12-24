@@ -46,14 +46,13 @@ html.in #app{bottom:0!important;height:calc(100vh - env(safe-area-inset-top,0px)
 @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.rg .in,#sp h1,#sp p,#sp .hi{animation:none;opacity:1;transform:none}}
 #ins,#bio,#nt{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:3;background:#fff;color:#0a154b;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none;align-items:center;gap:10px;font-size:14px}
-#npw{position:fixed;inset:0;z-index:20;background:linear-gradient(160deg,#16297a,#0a154b 60%);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px 26px calc(28px + env(safe-area-inset-bottom));font-family:inherit}
-#npw .ic{width:84px;height:84px;border-radius:26px;background:rgba(255,255,255,.12);display:grid;place-items:center;margin-bottom:22px}
-#npw .ic svg{width:42px;height:42px}
-#npw h2{margin:0 0 10px;font-size:21px;font-weight:800}
-#npw p{margin:0 0 26px;font-size:14.5px;line-height:1.8;color:rgba(255,255,255,.82);max-width:330px}
-#npw ol{margin:0 0 24px;padding:0 22px 0 0;text-align:right;font-size:14px;line-height:2;color:rgba(255,255,255,.9);max-width:330px}
-#npw button{font:inherit;font-weight:800;font-size:15.5px;border:0;border-radius:14px;padding:14px 22px;width:100%;max-width:330px;background:#43a8e0;color:#fff;cursor:pointer;box-shadow:0 12px 26px -12px rgba(67,168,224,.9)}
-#npw button.s{background:rgba(255,255,255,.14);box-shadow:none;margin-top:10px}
+#npw{position:fixed;inset:0;z-index:20;background:rgba(10,21,75,.45);display:none;align-items:center;justify-content:center;padding:18px 16px calc(18px + env(safe-area-inset-bottom));font-family:inherit}
+#npw .npc{width:100%;max-width:360px;max-height:100%;overflow:auto;box-sizing:border-box;background:#fff;color:#0a154b;border-radius:20px;padding:22px 20px 18px;text-align:center;box-shadow:0 18px 44px -14px rgba(10,21,75,.5)}
+#npw .ic{width:56px;height:56px;border-radius:18px;background:#eaf3fb;display:grid;place-items:center;margin:0 auto 12px}#npw .ic svg{width:28px;height:28px}
+#npw h2{margin:0 0 8px;font-size:18px;font-weight:800}#npw p{margin:0 0 10px;font-size:14px;line-height:1.75;color:#475569}
+#npw ol{margin:0 0 10px;padding:0 20px 0 0;text-align:right;font-size:13.5px;line-height:1.9;color:#334155}
+#npw .bt{display:flex;gap:10px;margin-top:14px}#npw button{flex:1;font:inherit;font-weight:800;font-size:15px;border:0;border-radius:13px;padding:12px 10px;cursor:pointer;min-height:46px;background:#0a154b;color:#fff}
+#npw button.s{background:#f1f5f9;color:#475569}#npw button[hidden]{display:none}#npw button:disabled{opacity:.6}
 #ins img,#bio img,#nt img{width:40px;height:40px;border-radius:10px}
 #ins .t,#bio .t,#nt .t{flex:1;line-height:1.5}
 #ins button,#bio button,#nt button{font:inherit;border:0;border-radius:10px;padding:8px 14px;cursor:pointer}
@@ -74,7 +73,7 @@ html.in #app{bottom:0!important;height:calc(100vh - env(safe-area-inset-top,0px)
 <div id="ins"><img src="icon-192.png" alt=""><div class="t" id="insT"></div><button class="go" id="insGo" type="button">تثبيت</button><button class="x" id="insX" type="button">مش دلوقتي</button></div>
 <div id="lock" role="button" aria-label="الدخول بالوش أو البصمة"><div class="lg"><img src="logo.png" alt=""></div><div class="fid"><svg viewBox="0 0 24 24" fill="none" stroke="#43a8e0" stroke-width="1.8" stroke-linecap="round"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5c1.5 1.2 3.5 1.2 5 0"/></svg></div><h2>دوس في أي مكان للدخول</h2><p>بالوش أو البصمة</p><div class="er" id="lockEr"></div><button class="pw" id="lockPw" type="button">ادخل بالباسورد</button></div>
 <div id="bio" class="ins"><img src="icon-192.png" alt=""><div class="t" id="bioT"></div><button class="go" id="bioGo" type="button">دخول</button><button class="x" id="bioX" type="button">بالباسورد</button></div>
-<div id="npw" role="dialog" aria-modal="true"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><h2 id="npT"></h2><div id="npB"></div><button type="button" id="npGo"></button><button type="button" class="s" id="npRe" hidden>تحقّقت — المتابعة</button></div>
+<div id="npw" role="dialog" aria-modal="true"><div class="npc"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#0a154b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div><h2 id="npT"></h2><div id="npB"></div><div class="bt"><button type="button" id="npGo">تفعيل</button><button type="button" class="s" id="npSk">إلغاء</button></div></div></div>
 <div id="nt"><img src="icon-192.png" alt=""><div class="t" id="ntT"></div><button class="go" id="ntGo" type="button">فعّل</button><button class="x" id="ntX" type="button">مش دلوقتي</button></div>
 <script>
 const URL_ = 'https://heba-pharmacy.web.app/'; // 20/12/2026: النظام اتنقل لـ Firebase (القديم: script.google.com/macros/s/AKfycby2…/exec)
@@ -197,19 +196,25 @@ const pushAsk = () => { if (bio.style.display === 'flex' || lockOn()) { setTimeo
 document.getElementById('ntGo').onclick = async () => { ntHide(); try { const p = await Notification.requestPermission(); if (p === 'granted') await pushGet(); else try { localStorage.setItem('ntNo', Date.now()); } catch (e) {} } catch (e) {} };
 document.getElementById('ntX').onclick = () => { ntHide(); try { localStorage.setItem('ntNo', Date.now()); } catch (e) {} };
 let pushDone = false;
-// 22/12: الإشعارات إجبارية جوه الأبلكيشن — لو مش متفعّلة بتطلع شاشة تفعيل ومايكمّلش غير لما يفعّل
-const npw = document.getElementById('npw'), npT = document.getElementById('npT'), npB = document.getElementById('npB'), npGo = document.getElementById('npGo'), npRe = document.getElementById('npRe');
+// 24/12: زي الرابط الجديد — رسالة صغيرة «تفعيل / إلغاء» بدل الشاشة الإجبارية (كانت بتوقّف اللي إشعاراته مقفولة أو المتصفح ماردّش عليه). الإلغاء بيسأل تاني بعد يوم.
+const npw = document.getElementById('npw'), npT = document.getElementById('npT'), npB = document.getElementById('npB'), npGo = document.getElementById('npGo'), npSk = document.getElementById('npSk');
+const NPL = 'npLater', npLater = () => { try { return Date.now() - (+localStorage.getItem(NPL) || 0) < 864e5; } catch (e) { return false; } };
+let npTried = false;
 const npHide = () => { npw.style.display = 'none'; };
-const npShow = (denied) => { if (bio.style.display === 'flex' || lockOn()) { setTimeout(() => { if (logged) npCheck(); }, 3000); return; } ntHide();
-  if (!denied) { npT.textContent = 'تفعيل الإشعارات'; npB.innerHTML = '<p>تفعيل الإشعارات مطلوب لاستخدام البرنامج، حتى تصلك الرسائل والطلبات على هاتفك فور وصولها.</p>'; npGo.textContent = 'تفعيل الإشعارات'; npGo.hidden = false; npRe.hidden = true; }
-  else { npT.textContent = 'الإشعارات مغلقة من إعدادات الهاتف'; npGo.hidden = true; npRe.hidden = false;
-    npB.innerHTML = ios ? '<ol><li>افتح «الإعدادات» في الهاتف.</li><li>اختر «الإشعارات».</li><li>اختر اسم البرنامج.</li><li>فعّل «السماح بالإشعارات».</li></ol>'
-      : '<ol><li>افتح «الإعدادات» في الهاتف.</li><li>اختر «التطبيقات».</li><li>اختر اسم البرنامج (أو Chrome).</li><li>اختر «الإشعارات» وفعّلها.</li></ol>'; }
+const npSnooze = () => { try { localStorage.setItem(NPL, String(Date.now())); } catch (e) {} npHide(); };
+const npShow = (denied) => { if (bio.style.display === 'flex' || lockOn()) { setTimeout(() => { if (logged) npCheck(); }, 3000); return; } ntHide(); const an = /android/i.test(navigator.userAgent);
+  if (!denied) { npT.textContent = 'تفعيل الإشعارات'; npGo.hidden = false; npSk.textContent = 'إلغاء';
+    npB.innerHTML = npTried ? '<p>اختر «سماح» في الرسالة التي تظهر. إذا لم تظهر رسالة، اضغط «إلغاء» وسنسألك مرة أخرى لاحقًا.</p>' : '<p>فعّل الإشعارات حتى تصلك الرسائل والطلبات على هاتفك فور وصولها.</p>'; }
+  else { npT.textContent = 'الإشعارات مغلقة'; npGo.hidden = true; npSk.textContent = 'تمام';
+    npB.innerHTML = '<p>لتصلك الرسائل والطلبات، فعّل الإشعارات من الإعدادات:</p>' + (ios ? '<ol><li>افتح «الإعدادات» في الهاتف.</li><li>اختر «الإشعارات».</li><li>اختر اسم البرنامج.</li><li>فعّل «السماح بالإشعارات».</li></ol>'
+      : an ? '<ol><li>افتح «الإعدادات» في الهاتف.</li><li>اختر «التطبيقات».</li><li>اختر اسم البرنامج (أو Chrome).</li><li>اختر «الإشعارات» وفعّلها.</li></ol>'
+      : '<ol><li>اضغط على رمز القفل بجوار عنوان الموقع في المتصفح.</li><li>اختر «الإشعارات».</li><li>غيّرها إلى «السماح».</li></ol>'); }
   npw.style.display = 'flex'; };
 const npCheck = () => { if (!logged || !canPush()) { npHide(); return; } const p = Notification.permission;
-  if (p === 'granted') { npHide(); pushGet().catch(() => {}); return; } npShow(p === 'denied'); };
-npGo.onclick = async () => { npGo.disabled = true; try { await Notification.requestPermission(); } catch (e) {} npGo.disabled = false; npCheck(); };
-npRe.onclick = () => { if (Notification.permission === 'granted') npCheck(); else location.reload(); };
+  if (p === 'granted') { npHide(); pushGet().catch(() => {}); return; } if (npLater()) { npHide(); return; } npShow(p === 'denied'); };
+// الزرار مايفضلش واقف: لو المتصفح ماردّش خلال 8 ثواني بيرجع يشتغل
+npGo.onclick = () => { npGo.disabled = true; let fin = false; const end = () => { if (fin) return; fin = true; clearTimeout(tm); npGo.disabled = false; npTried = true; npCheck(); }, tm = setTimeout(end, 8000); try { const r = Notification.requestPermission(end); if (r && r.then) r.then(end, end); } catch (e) { end(); } };
+npSk.onclick = npSnooze; npw.addEventListener('click', (e) => { if (e.target === npw) npSnooze(); });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && npw.style.display === 'flex') npCheck(); });
 const pushStart = () => { if (pushDone || !canPush()) return; pushDone = true; setTimeout(npCheck, 1500); };
 // دوسة الإشعار ← افتح المحادثة جوه النظام
